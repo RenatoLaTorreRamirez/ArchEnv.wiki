@@ -45,7 +45,56 @@ if [ -s ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.single.fq ]; then
         cat ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.single.fq >> ${prefix}_output/adap2_kmer2_${prefix}.col.s.fq;
 fi
 ```
-### Trim and recover discarded reads
+### Trim and recover discarded reads (collapsed and singleton)
+```
+scraps=""
+if [ -s ${prefix}_output/kmer_${prefix}.col.s.mis.fq ]; then
+        seqkit grep --use-regexp --by-seq --invert-match --only-positive-strand --pattern "^AAAAA" ${prefix}_output/kmer_${prefix}.col.s.mis.fq | fastq-grep --trim_after --trim_match "AAAAA" > ${prefix}_output/kmer_${prefix}.col.s.mis.trim.fq;
+        scraps=1;
+fi
+if [ -s ${prefix}_output/kmer2_${prefix}.col.s.mis.fq ]; then
+        seqtk seq -r ${prefix}_output/kmer2_${PREFIX}.col.s.mis.fq | seqkit grep --use-regexp --by-seq --invert-match --only-positive-strand --pattern "^AAAAA" | fastq-grep --trim_after --trim_match "AAAAA" | seqtk seq -r > ${prefix}_output/kmer2_${prefix}.col.s.mis.trim.fq;
+        scraps=1;
+fi
+if [ -s ${prefix}_output/adap1_kmer2_${prefix}.col.s.mis.fq ]; then
+        fastq-grep --trim_after --trim_match "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC" ${prefix}_output/adap1_kmer2_${prefix}.col.s.mis.fq > ${prefix}_output/adap1_kmer2_${prefix}.col.s.mis.trim.fq;
+        scraps=1;
+fi
+if [ -s ${prefix}_output/adap2_kmer2_${prefix}.col.s.mis.fq ]; then
+        seqtk seq -r ${prefix}_output/adap2_kmer2_${prefix}.col.s.mis.fq | seqkit grep --use-regexp --by-seq --invert-match --only-positive-strand --pattern "^ACACTCTTTCCCTACACGACGCTCTTCCGATCT" | fastq-grep --trim_after --trim_match "ACACTCTTTCCCTACACGACGCTCTTCCGATCT" > ${prefix}_output/adap2_kmer2_${prefix}.col.s.mis.trim.fq;
+        scraps=1;
+fi
+
+if [ "$scraps" = 1 ]; then
+        cat ${prefix}_output/*col.s.mis.trim.fq >> ${prefix}_output/adap2_kmer2_${prefix}.col.s.fq;
+fi
+```
+### Trim and recover discarded reads (paired reads)
+```
+pscraps=""
+if [ -s ${prefix}_output/kmer_${prefix}.pair1.truncated.mis ]; then
+        seqkit grep --use-regexp --by-seq --invert-match --only-positive-strand --pattern "^AAAAA" ${prefix}_output/kmer_${prefix}.pair1.truncated.mis | fastq-grep --trim_after --trim_match "AAAAA" > ${prefix}_output/kmer_${prefix}.pair1.truncated.mis.trim;
+        pscraps=1;
+fi
+if [ -s ${prefix}_output/adap1_kmer_${prefix}.pair1.truncated.mis ]; then
+        fastq-grep --trim_after --trim_match "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC" ${prefix}_output/adap1_kmer_${prefix}.pair1.truncated.mis > ${prefix}_output/adap1_kmer_${prefix}.pair1.truncated.mis.trim;
+        pscraps=1;
+fi
+if [ -s ${prefix}_output/kmer_${prefix}.pair2.truncated.mis ]; then
+        seqtk seq -r ${prefix}_output/kmer_${prefix}.pair2.truncated.mis | seqkit grep --use-regexp --by-seq --invert-match --only-positive-strand --pattern "^AAAAA" | fastq-grep --trim_after --trim_match "AAAAA" | seqtk seq -r > ${prefix}_output/kmer_${prefix}.pair2.truncated.mis.trim;
+        pscraps=1;
+fi
+if [ -s ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.mis ]; then
+        seqtk seq -r ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.mis | fastq-grep --trim_after --trim_match "ACACTCTTTCCCTACACGACGCTCTTCCGATCT" | seqtk seq -r > ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.mis.trim;
+        pscraps=1;
+fi
+
+if [ "$pscraps" = 1 ]; then
+        cat ${prefix}_output/*kmer*.truncated.mis.trim | seqkit fx2tab | sed 's/^/S_/' | seqkit tab2fx >> ${prefix}_output/adap2_kmer2_${prefix}.col.s.fq;
+fi
+```
+### Remove low complexity sequences
 ```
 
 ```
+
