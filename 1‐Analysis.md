@@ -110,7 +110,17 @@ rm ${prefix}_output/*.truncated
 rm ${prefix}_output/${prefix}.col.s.fq
 ```
 ## Kraken filter
+### Initial microorganism classification using plusPF database
 ```
+mkdir -p ${prefix}_output/01_${prefix}_KPF
+kraken2 --db /path/to/KRAKEN2_PLUSPF --threads $threads --minimum-base-quality 20 --report ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.unpaired.report --confidence 0.05 --minimum-hit-groups 3 --report-minimizer-data --classified-out ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.unpaired.c.sequences --unclassified-out ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.unpaired.unc.sequences --output ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.unpaired.output ${prefix}_output/${prefix}.unpaired.dedup.fq 2>&1 | tee ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.unpaired.log
 
+kraken2 --paired --db /path/to/KRAKEN2_PLUSPF --threads $threads --minimum-base-quality 20 --report ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired.report --confidence 0.05 --minimum-hit-groups 3 --report-minimizer-data --classified-out ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired#.c.sequences --unclassified-out ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired#.unc.sequences --output ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired.output ${prefix}_output/${prefix}.pair1.dedup.fq ${prefix}_output/${prefix}.pair2.dedup.fq 2>&1 | tee ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired.log
 ```
+### Eukaryothe pathogen classification using EuPathDB database
+```
+mkdir -p ${prefix}_output/02_${prefix}_KEP
+kraken2 --db /path/to/KRAKEN2_EuPath --threads $threads --minimum-base-quality 20 --report ${prefix}_output/02_${prefix}_KEP/${prefix}.EuPath.unpaired.report --confidence 0.05 --minimum-hit-groups 3 --report-minimizer-data --classified-out ${prefix}_output/02_${prefix}_KEP/${prefix}.EuPath.unpaired.c.sequences --unclassified-out ${prefix}_output/02_${prefix}_KEP/${prefix}.EuPath.unpaired.unc.sequences --output ${prefix}_output/02_${prefix}_KEP/${prefix}.EuPath.unpaired.output ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.unpaired.unc.sequences 2>&1 | tee ${prefix}_output/02_${prefix}_KEP/${prefix}.EuPath.unpaired.log
 
+kraken2 --paired --db /path/to/KRAKEN2_PLUSPF --threads $threads --minimum-base-quality 20 --report ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired.report --confidence 0.05 --minimum-hit-groups 3 --report-minimizer-data --classified-out ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired#.c.sequences --unclassified-out ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired#.unc.sequences --output ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired.output ${prefix}_output/${prefix}.pair1.dedup.fq ${prefix}_output/${prefix}.pair2.dedup.fq 2>&1 | tee ${prefix}_output/01_${prefix}_KPF/${prefix}.plusPF.paired.log
+```
