@@ -53,7 +53,7 @@ if [ -s ${prefix}_output/kmer_${prefix}.col.s.mis.fq ]; then
         scraps=1;
 fi
 if [ -s ${prefix}_output/kmer2_${prefix}.col.s.mis.fq ]; then
-        seqtk seq -r ${prefix}_output/kmer2_${PREFIX}.col.s.mis.fq | seqkit grep --use-regexp --by-seq --invert-match --only-positive-strand --pattern "^AAAAA" | fastq-grep --trim_after --trim_match "AAAAA" | seqtk seq -r > ${prefix}_output/kmer2_${prefix}.col.s.mis.trim.fq;
+        seqtk seq -r ${prefix}_output/kmer2_${prefix}.col.s.mis.fq | seqkit grep --use-regexp --by-seq --invert-match --only-positive-strand --pattern "^AAAAA" | fastq-grep --trim_after --trim_match "AAAAA" | seqtk seq -r > ${prefix}_output/kmer2_${prefix}.col.s.mis.trim.fq;
         scraps=1;
 fi
 if [ -s ${prefix}_output/adap1_kmer2_${prefix}.col.s.mis.fq ]; then
@@ -96,15 +96,16 @@ fi
 ### Remove low complexity sequences
 ```
 sga preprocess --remove-adapter-fwd=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --remove-adapter-rev=AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --dust-threshold=4 --min-length=30 ${prefix}_output/adap2_kmer2_${prefix}.col.s.fq --out=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq
-/data/vanessa/programs/bbmap/dedupe.sh in=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq csf=${prefix}_output/${prefix}.unpaired.dedup.fq.dups.txt
+/data/vanessa/programs/bbmap/dedupe.sh threads=$threads in=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq
 out=${prefix}_output/${prefix}.unpaired.dedup.fq
 
 sga preprocess --remove-adapter-fwd=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --remove-adapter-rev=AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --dust-threshold=4 --min-length=30 --pe-mode=1 ${prefix}_output/adap1_kmer_${prefix}.pair1.truncated.paired.fq ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.paired.fq --out=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq
-/data/vanessa/programs/bbmap/dedupe.sh in=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq csf=${prefix}_output/${prefix}.pair12.dedup.fq.dups.txt out=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.dedup.fq
+/data/vanessa/programs/bbmap/dedupe.sh interleaved=true threads=$threads in=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq out=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.dedup.fq
 /data/vanessa/programs/bbmap/reformat.sh in=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.dedup.fq out1=${prefix}_output/${prefix}.pair1.dedup.fq out2=${prefix}_output/${prefix}.pair2.dedup.fq
 ```
 ### Clean intermediate files
 ```
 rm ${prefix}_output/adap*
 rm ${prefix}_output/kmer*
+rm ${prefix}_output/*.truncated
 ```
