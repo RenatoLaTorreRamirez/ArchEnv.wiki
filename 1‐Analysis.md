@@ -107,4 +107,10 @@ sga preprocess --remove-adapter-fwd=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --remove-
 rm ${prefix}_output/adap*
 rm ${prefix}_output/kmer*
 rm ${prefix}_output/*.truncated
+rm ${prefix}_output/${prefix}.col.s.fq
 ```
+## Kraken filter
+```
+
+```
+
