@@ -1,4 +1,4 @@
-## Get summary report
+## Get combined summary report
 ```
 mkdir -p Summary
 
