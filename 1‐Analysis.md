@@ -96,11 +96,11 @@ fi
 ### Remove low complexity sequences
 ```
 sga preprocess --remove-adapter-fwd=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --remove-adapter-rev=AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --dust-threshold=4 --min-length=30 ${prefix}_output/adap2_kmer2_${prefix}.col.s.fq --out=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq
-/data/vanessa/programs/bbmap/dedupe.sh threads=$threads in=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq out=${prefix}_output/${prefix}.unpaired.dedup.fq
+bbmap/dedupe.sh threads=$threads in=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq out=${prefix}_output/${prefix}.unpaired.dedup.fq
 
 sga preprocess --remove-adapter-fwd=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --remove-adapter-rev=AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --dust-threshold=4 --min-length=30 --pe-mode=1 ${prefix}_output/adap1_kmer_${prefix}.pair1.truncated.paired.fq ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.paired.fq --out=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq
-/data/vanessa/programs/bbmap/dedupe.sh interleaved=true threads=$threads in=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq out=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.dedup.fq
-/data/vanessa/programs/bbmap/reformat.sh in=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.dedup.fq out1=${prefix}_output/${prefix}.pair1.dedup.fq out2=${prefix}_output/${prefix}.pair2.dedup.fq
+bbmap/dedupe.sh interleaved=true threads=$threads in=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq out=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.dedup.fq
+bbmap/reformat.sh in=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.dedup.fq out1=${prefix}_output/${prefix}.pair1.dedup.fq out2=${prefix}_output/${prefix}.pair2.dedup.fq
 ```
 ### Clean intermediate files
 ```
