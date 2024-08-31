@@ -96,17 +96,27 @@ fi
 ### Remove low complexity sequences
 ```
 sga preprocess --remove-adapter-fwd=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --remove-adapter-rev=AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --dust-threshold=4 --min-length=30 ${prefix}_output/adap2_kmer2_${prefix}.col.s.fq --out=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq
-seqkit rmdup --only-positive-strand --dup-num-file ${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.rmdup.fq.numbers.txt --by-seq --ignore-case --out-file ${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.rmdup.fq ${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq
+/data/vanessa/programs/bbmap/dedupe.sh in=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.fq csf=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.rmdup.fq.numbers.txt out=${prefix}_output/adap2_kmer2_${prefix}.col.s.pp.dedup.fq
 
 sga preprocess --remove-adapter-fwd=AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --remove-adapter-rev=AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --dust-threshold=4 --min-length=30 --pe-mode=1 ${prefix}_output/adap1_kmer_${prefix}.pair1.truncated.paired.fq ${prefix}_output/adap1_kmer_${prefix}.pair2.truncated.paired.fq --out=${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq
+
+
 seqkit split2 --by-part 2 ${prefix}_output/adap1_kmer_${prefix}.pair12.truncated.paired.pp.fq
+/data/vanessa/programs/bbmap/dedupe.sh in1=${PREFIX}_output/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.fq.split/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.part_001.fq in2=${PREFIX}_output/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.fq.split/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.part_002.fq ${PREFIX}_output/adap1_kmer_${PREFIX}.pair12
 
-
-sed '2~4s/$/N/' ${PREFIX}_output/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.fq.split/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.part_001.fq | sed '4~4s/$/9/' > ${PREFIX}_output/adap1_kmer_${PREFIX}_temp
-paste -d '\n' ${PREFIX}_output/adap1_kmer_${PREFIX}_temp ${PREFIX}_output/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.fq.split/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.part_002.fq | sed -n 'n;p;n;N;s/\n//p' > ${PREFIX}_output/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.pasted.fq
+sed '2~4s/$/N/'  | sed '4~4s/$/9/' > ${PREFIX}_output/adap1_kmer_${PREFIX}_temp
+paste -d '\n' ${PREFIX}_output/adap1_kmer_${PREFIX}_temp  | sed -n 'n;p;n;N;s/\n//p' > ${PREFIX}_output/adap1_kmer_${PREFIX}.pair12.truncated.paired.pp.pasted.fq
 ```
 ```
 kraken2 --db /data/lastexpansion/Renato/Bioprograms/aMETA/aMeta/resources/KRAKEN2_PLUSPF/ --threads 20 --minimum-base-quality 20 --report merged.report --confidence 0.05 --minimum-hit-groups 3 --report-minimizer-data --classified-out merged.c.sequences --unclassified-out merged.unc.sequences --output merged.output Q1.pair12.fq 2>&1 | tee merged.log
 
+#3344181 sequences (998.64 Mbp) processed in 22.006s (9118.1 Kseq/m, 2722.85 Mbp/m).
+#  102780 sequences classified (3.07%)
+#  3241401 sequences unclassified (96.93%)
+
 kraken2 --db /data/lastexpansion/Renato/Bioprograms/aMETA/aMeta/resources/KRAKEN2_PLUSPF/ --threads 20 --minimum-base-quality 20 --report single.report --confidence 0.05 --minimum-hit-groups 3 --report-minimizer-data --paired --classified-out single#.c.sequences --unclassified-out single#.unc.sequences --output single.output Q1.pair1.fq Q1.pair2.fq 2>&1 | tee single.log
+
+#3344181 sequences (995.30 Mbp) processed in 27.205s (7375.6 Kseq/m, 2195.14 Mbp/m).
+#  126263 sequences classified (3.78%)
+#  3217918 sequences unclassified (96.22%)
 ```
