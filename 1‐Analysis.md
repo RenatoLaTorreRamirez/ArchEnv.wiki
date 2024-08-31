@@ -131,4 +131,16 @@ kraken2 --db /path/to/KRAKEN2_NCBI_NT --threads $threads --minimum-base-quality 
 kraken2 --paired --db /path/to/KRAKEN2_NCBI_NT --threads $threads --minimum-base-quality 20 --report ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.paired.report --confidence 0.05 --minimum-hit-groups 3 --report-minimizer-data --classified-out ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.paired#.c.sequences --unclassified-out ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.paired#.unc.sequences --output ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.paired.output ${prefix}_output/02_${prefix}_KEP/${prefix}.EuPath.paired_1.unc.sequences ${prefix}_output/02_${prefix}_KEP/${prefix}.EuPath.paired_2.unc.sequences 2>&1 | tee ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.paired.log
 combine_kreports.py --reports ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.unpaired.report ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.paired.report --output ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.combined.report --only-combined --no-headers
 ```
+## Generate report
+```
+report=${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.combined.report
+
+extract_lvl () {
+tax_lvl=$1
+tax_name=$2
+total_lvl=$(cat $report | grep -P "\t$tax_lvl\t" | wc -l)
+lvl_lim=$(cat $report | grep -Pn "\t$tax_lvl\t" | grep -n . | grep "$tax_name" | cut -d':' -f1)
+lim1=$(cat $report | grep -Pn "\t$tax_lvl\t" | grep -n . | grep "$tax_name" | cut -d':' -f2)
+
+```
 
