@@ -134,13 +134,36 @@ combine_kreports.py --reports ${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_N
 ## Generate report
 ```
 report=${prefix}_output/03_${prefix}_KFN/${prefix}.NCBI_NT.combined.report
+total_lines=$(cat $report | wc -l)
 
 extract_lvl () {
-tax_lvl=$1
-tax_name=$2
-total_lvl=$(cat $report | grep -P "\t$tax_lvl\t" | wc -l)
-lvl_lim=$(cat $report | grep -Pn "\t$tax_lvl\t" | grep -n . | grep "$tax_name" | cut -d':' -f1)
-lim1=$(cat $report | grep -Pn "\t$tax_lvl\t" | grep -n . | grep "$tax_name" | cut -d':' -f2)
+        tax_lvl=$1
+        tax_name=$2
+        total_lvl=$(cat $report | grep -P "\t$tax_lvl\t" | wc -l)
+        lvl_lim=$(cat $report | grep -Pn "\t$tax_lvl\t" | grep -n . | grep "$tax_name" | cut -d':' -f1)
+        lim1=$(cat $report | grep -Pn "\t$tax_lvl\t" | grep -n . | grep "$tax_name" | cut -d':' -f2)
+        if [ "$lvl_lim" = "$total_lvl" ]; then
+                cat $report | sed -n "$lim1,${total_lines}p"; else
+                let lvl_lim2=lvl_lim+1
+                lim2=$(cat $report | grep -Pn "\t$tax_lvl\t" | sed -n "${lvl_lim2}p" | cut -d':' -f1)
+                let lim2=lim2-1
+                cat $report | sed -n "$lim1,${lim2}p"
+        fi
+}
 
+if grep -q "R1" $report; then
+        extract_lvl "R1" "cellular organisms" > ${report}.id1
+        report=${report}.id1
+fi
+if grep -q "Eukaryota" $report; then
+        extract_lvl "D" "Eukaryota" > ${report}.id2
+        report=${report}.id2
+fi
+if grep -q "Viridiplantae" $report; then
+        extract_lvl "K" "Viridiplantae" >> ${report}.euka
+fi
+if grep -q "Metazoa" $report; then
+        extract_lvl "K" "Metazoa" >> ${report}.euka
+fi
 ```
 
