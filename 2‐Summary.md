@@ -12,5 +12,5 @@ files=$(ls Summary_${project}/*.report | tr '\n' ' ' | sed '$s/ $/\n/')
 kraken-biom --max D --min SS --fmt tsv --output_fp Summary_${project}/Summary_${project}_D_S_output.tsv $files
 sed -i '1d' Summary_${project}/Summary_${project}_D_S_output.tsv
 sed '1d' Summary_${project}/Summary_${project}_D_S_output.tsv | cut -f1 | taxonkit lineage > Summary_${project}/Summary_${project}_D_S_output.lineages
-taxonkit reformat Summary_${project}/Summary_${project}_D_S_output.lineages | csvtk -H -t cut -f 1,3 | csvtk -H -t sep -f 2 -s ';' -R | csvtk add-header -t -n taxid,kingdom,phylum,class,order,family,genus,species | paste - Summary_${project}/Summary_${project}_D_S_output.tsv > Summary_${project}/Summary_${project}_D_S_output_full.tsv
+taxonkit reformat --output-ambiguous-result Summary_${project}/Summary_${project}_D_S_output.lineages | csvtk -H -t cut -f 1,3 | csvtk -H -t sep -f 2 -s ';' -R | csvtk add-header -t -n taxid,kingdom,phylum,class,order,family,genus,species | paste - Summary_${project}/Summary_${project}_D_S_output.tsv > Summary_${project}/Summary_${project}_D_S_output_full.tsv
 ```
